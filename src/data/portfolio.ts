@@ -176,6 +176,14 @@ const gloriaScreens = getScreens(
   }) as ScreenshotModule,
 );
 
+const joshuaScreens = getScreens(
+  import.meta.glob("../assets/product_showcase/joshua-lindenblatt/*.webp", {
+    eager: true,
+    import: "default",
+    query: "?url",
+  }) as ScreenshotModule,
+);
+
 const weseeuScreens = getScreens(
   import.meta.glob("../assets/product_showcase/weseeu/*.webp", {
     eager: true,
@@ -380,6 +388,7 @@ const everwellHome = screenAt(everwellScreens, 0);
 const alderHome = screenAt(alderScreens, 0);
 const gloriaHome = screenAt(gloriaScreens, 0);
 const weseeuHome = screenAt(weseeuScreens, 0);
+const joshuaHome = screenAt(joshuaScreens, 0);
 
 // The Websites tab normally shows each project's tall home-page capture. A project listed here
 // shows this picture there instead (the tall capture is still used on its other pages).
@@ -532,7 +541,7 @@ export const certifications = certificationModules.map(([path, image], index) =>
 
 // Repository links ("github" here, "githubUrl" on the case studies) are commented out on purpose;
 // uncomment them, and the block in src/routes/projects/$slug.tsx, to show them again.
-// Velora Beauty leads, then Gloria May Byron (a real artist website), then the other concept sites
+// Velora Beauty leads, then Gloria May Byron and Joshua Lindenblatt (real artist websites), then the other concept sites
 // built for fictional businesses, so a business owner sees them first. Each concept says "Concept
 // project" so nobody mistakes them for clients. weSEEu, a product in development, follows them.
 export const featuredProjects = [
@@ -564,6 +573,20 @@ export const featuredProjects = [
       "An independent artist needed one place that shows her music, news, photos and awards and makes it easy to get in touch.",
     result:
       "A photography-led artist website with music and video pages, news, a photo gallery, an awards page and a contact page.",
+  },
+  {
+    title: "Joshua Lindenblatt",
+    slug: "joshua-lindenblatt",
+    accent: "#A63A1E",
+    studio: "Artist and graphic designer portfolio",
+    tags: ["Astro", "React", "Sanity", "Cloudflare"],
+    labels: ["Artist portfolio", "His own dashboard", "Mobile-friendly"],
+    signals: ["Collections", "Commission enquiries", "Private dashboard"],
+    link: "https://joshstudio.org/",
+    problem:
+      "An artist and graphic designer needed a gallery for his work that he could run himself, with a clear way to ask for a commission.",
+    result:
+      "A gallery-wall portfolio with collections, a page for each work, commission enquiries by email and a private dashboard.",
   },
   {
     title: "Hearthline Realty",
@@ -848,6 +871,52 @@ export const projectCaseStudies = [
     ],
     gallery: gloriaScreens,
     mobile: mobileFor("gloria-may-byron"),
+  },
+  {
+    slug: "joshua-lindenblatt",
+    title: "Joshua Lindenblatt",
+    eyebrow: "Artist Portfolio",
+    role: "Design and development",
+    liveUrl: "https://joshstudio.org/",
+    cover: joshuaHome,
+    summary: "Portfolio for an artist and graphic designer, with a dashboard he edits himself.",
+    challenge:
+      "Joshua's work covers creature and character design, illustration and graphic design. He needed one gallery that keeps each body of work in its own collection, makes asking for a commission easy, and that he can keep up to date himself.",
+    approach:
+      "I built a gallery wall where works hang as framed prints: a home page, collections with a page for each work, About, Commissions and an enquiry form that arrives as a branded email. A private dashboard made for this site lets him add and reorder work, change text and publish. I also set up his domain, hosting, email and search listing.",
+    outcome:
+      "Joshua now has a gallery on his own domain that he can change and publish himself, with commission enquiries arriving by email.",
+    metrics: [
+      "Artist portfolio",
+      "4 collections at launch",
+      "Private dashboard",
+      "Commission enquiries",
+    ],
+    decisions: [
+      {
+        label: "The Art Comes First",
+        value:
+          "Works hang as framed prints against plain walls, so nothing competes with them. Collections can set their own mood, such as the night theme for WYLD.",
+      },
+      {
+        label: "He Runs It Himself",
+        value:
+          "A private dashboard lets him add work, reorder it, change text and publish, without touching code.",
+      },
+      {
+        label: "Enquiries Start With The Piece",
+        value: "Someone who enquires from a work sends that piece along with the message.",
+      },
+    ],
+    // Joshua's own words, as published on isogunlabs.com. Do not edit or add to them.
+    review: {
+      quote:
+        "It was a very pleasurable experience. I approached Isogun Labs for help with my website. Not only did they deliver well above my expectations, they worked very fast and with a level of humility and personability that is incredibly rare in online business/digital services. It is clear they are very skilled and I would highly recommend their expertise to my friends or anyone looking for quality web design.",
+      name: "Joshua Lindenblatt",
+      role: "Artist and graphic designer",
+    },
+    gallery: joshuaScreens,
+    mobile: mobileFor("joshua-lindenblatt"),
   },
   {
     slug: "hearthline-realty",
@@ -1365,6 +1434,7 @@ const heroSources: Record<string, { folder: string; primary: string; extra?: str
   everwell: { folder: "everwell", primary: "01-home.webp" },
   "alder-rowe": { folder: "alder-rowe", primary: "01-home.webp" },
   "gloria-may-byron": { folder: "gloria-may-byron", primary: "01-home.webp" },
+  "joshua-lindenblatt": { folder: "joshua-lindenblatt", primary: "01-home.webp" },
   weseeu: { folder: "weseeu", primary: "01-home.webp" },
   "nachie-maridadi": { folder: "nachie maridadi", primary: "Screenshot (271).webp" },
   "open-school-field": {

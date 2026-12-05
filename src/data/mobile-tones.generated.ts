@@ -60,6 +60,18 @@ export const mobileTones: Record<string, MobileTone> = {
     bottom: "#899392",
     bottomLight: false,
   },
+  "product_showcase/_mobile/joshua-lindenblatt-1.webp": {
+    top: "#d9dad5",
+    topLight: true,
+    bottom: "#d1d2ce",
+    bottomLight: true,
+  },
+  "product_showcase/_mobile/joshua-lindenblatt-2.webp": {
+    top: "#0d1716",
+    topLight: false,
+    bottom: "#182322",
+    bottomLight: false,
+  },
   "product_showcase/_mobile/juniper-ember-1.webp": {
     top: "#48605d",
     topLight: false,

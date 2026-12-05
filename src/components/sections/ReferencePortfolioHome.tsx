@@ -13,6 +13,8 @@ import {
 // The resume link is hidden for now. To show it again, uncomment this import, add
 // ArrowDownToLine to the lucide-react import, and uncomment the Resume link in IdentityPanel.
 // import resumePdf from "@/assets/OLUWATOMISIN_ISOGUN_RESUME.pdf";
+import { BrowserFrame } from "@/components/BrowserFrame";
+import { siteAddress } from "@/lib/site-address";
 import { PhoneStage } from "@/components/PhoneStage";
 import { ThreadsIcon } from "@/components/ThreadsIcon";
 import { SkeletonImage } from "@/components/SkeletonImage";
@@ -27,6 +29,7 @@ import {
   websiteCollages,
   websitePictureOverrides,
   getHeroRank,
+  getImageSrcSet,
   profile,
   projectCaseStudies,
   // skills, // the "Built with" tech stack in IdentityPanel is commented out; restore this with it
@@ -195,13 +198,18 @@ export function ReferencePortfolioHome() {
                     <Faq />
                   </m.div>
                 ) : view === "case-studies" ? (
-                  <m.div key="case-studies" className="grid gap-10" initial={false}>
+                  <m.div key="case-studies" className="grid gap-5 xl:grid-cols-2" initial={false}>
                     {workSamples.map((project, index) => (
                       <CaseStudyCover
                         key={project.slug}
                         project={project}
                         animateIn={animateIn}
                         index={index}
+                        // The first leads; a last one that would sit alone fills its row too.
+                        wide={
+                          index === 0 ||
+                          (index === workSamples.length - 1 && (workSamples.length - 1) % 2 === 1)
+                        }
                       />
                     ))}
                   </m.div>
@@ -841,65 +849,38 @@ function WebsitePhones({
   );
 }
 
-/** The one underlined link under a project, as on samwrks.in: "Read full case study" and an arrow. */
-function CaseStudyLink({
-  slug,
-  title,
-  concept,
-}: {
-  slug: string;
-  title: string;
-  concept: boolean;
-}) {
-  return (
-    <div className="mt-3 flex justify-end">
-      <Link
-        to="/projects/$slug"
-        params={{ slug }}
-        onClick={rememberCaseStudyReturn}
-        className="group inline-flex items-center gap-2 border-b border-[#111111] pb-0.5 text-[1.05rem] font-medium tracking-[-0.035em] text-[#111111] transition-opacity hover:opacity-65"
-      >
-        Read full case study
-        <span className="sr-only">
-          : {title}
-          {concept ? ", concept project" : ""}
-        </span>
-        <ArrowRight
-          className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-          aria-hidden
-        />
-      </Link>
-    </div>
-  );
-}
-
 /**
- * One project in the "Case studies" tab, in the style of samwrks.in's case study covers: a tinted
- * card with the kind of project at the top, a framed picture of the site, the project name in
- * large type and a handwritten byline, then the link to the full case study. The tint comes from
- * the project's own accent colour. The picture is a link for mouse and touch, and is hidden from
- * keyboard and screen readers, who use the text link instead.
+ * One project in the "Case studies" tab: a panel in the project's own colour (darkened a little, as
+ * at the top of its case study) with the name, a one-line summary and the top of the site in a
+ * browser window rising from the bottom edge. The whole panel is one link. The lead project runs the
+ * full width; the rest sit two to a row on wide screens, so the list can be scanned.
  */
 function CaseStudyCover({
   project,
   animateIn,
   index = 0,
+  wide,
 }: {
   project: CaseStudyCardProject;
   animateIn: boolean;
   index?: number;
+  wide: boolean;
 }) {
   const reduce = useReducedMotion() || !animateIn;
   const study = project.caseStudy;
   if (!study?.cover) return null;
 
   const concept = project.labels.includes("Concept project");
+  const building = project.labels.includes("In development");
+  const status = concept ? "Concept project" : building ? "In development" : null;
   const tint = { "--accent": project.accent } as MotionStyle;
+  const srcSet = getImageSrcSet(study.cover);
 
   return (
     <m.article
       style={tint}
-      initial={reduce ? false : { opacity: 0, y: 36 }}
+      className={wide ? "min-w-0 xl:col-span-2" : "min-w-0"}
+      initial={reduce || index === 0 ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={projectInView}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: index < 3 ? index * 0.09 : 0 }}
@@ -908,39 +889,71 @@ function CaseStudyCover({
         to="/projects/$slug"
         params={{ slug: project.slug }}
         onClick={rememberCaseStudyReturn}
-        aria-hidden
-        tabIndex={-1}
-        className="group block overflow-hidden border border-[#e4dccb] bg-[#f6f1e7] px-5 pt-7 text-center sm:px-10 sm:pt-10"
+        className="group flex h-full flex-col overflow-hidden rounded-[18px] bg-[color-mix(in_oklab,var(--accent)_88%,black)] text-white"
       >
-        {concept ? (
-          <span className="mb-4 inline-block rounded-full bg-white/80 px-3 py-1 text-[0.74rem] font-semibold tracking-[-0.01em] text-[var(--accent)]">
-            Concept project
-          </span>
-        ) : null}
-        <p className="text-[clamp(1.5rem,4.4vw,3.1rem)] font-semibold leading-none tracking-[-0.06em] text-[var(--accent)]">
-          {study.eyebrow}
-        </p>
-
-        <div className="mx-auto mt-6 w-full max-w-[640px] overflow-hidden rounded-t-[10px] border-[7px] border-b-0 border-[#111111] bg-white shadow-[0_24px_60px_-28px_rgb(0_0_0/0.5)]">
-          <div className="aspect-[16/10] overflow-hidden">
-            <img
-              src={study.cover}
-              alt={`${project.title} website preview`}
-              className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
-              loading="lazy"
-              decoding="async"
-            />
+        <div
+          className={`flex flex-1 flex-col p-6 sm:p-9 ${wide ? "items-center text-center" : "items-start"}`}
+        >
+          <div className={`flex flex-wrap items-center gap-3 ${wide ? "justify-center" : ""}`}>
+            <p className="text-[0.95rem] font-semibold tracking-[-0.025em] text-white/85">
+              {study.eyebrow}
+            </p>
+            {status ? (
+              <span className="rounded-full bg-white px-3 py-1 text-[0.72rem] font-semibold text-[#111111]">
+                {status}
+              </span>
+            ) : null}
+          </div>
+          <h3
+            className={`mt-4 font-semibold leading-[0.92] tracking-[-0.07em] [overflow-wrap:anywhere] ${
+              wide ? "text-[clamp(2.4rem,6.4vw,5.6rem)]" : "text-[clamp(2.1rem,4vw,3.2rem)]"
+            }`}
+          >
+            {project.title}
+          </h3>
+          <p
+            className={`mt-4 max-w-xl font-medium leading-[1.45] tracking-[-0.03em] text-white/85 ${
+              wide ? "text-[clamp(1.05rem,1.8vw,1.35rem)]" : "text-[1.02rem]"
+            }`}
+          >
+            {study.summary}
+          </p>
+          <div className="mt-auto pt-6">
+            <span className="sam-pill bg-white text-[#111111]">
+              Read full case study
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                aria-hidden
+              />
+            </span>
           </div>
         </div>
 
-        <div className="pb-7 pt-6 sm:pb-9">
-          <p className="text-[clamp(2.4rem,9vw,6rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.06em] text-[var(--accent)] [overflow-wrap:anywhere]">
-            {project.title}
-          </p>
+        {/* The lead picture is held narrower, so on a desktop screen the whole panel is seen at once. */}
+        <div className={wide ? "mx-auto w-full max-w-[900px] px-6 sm:px-14" : "px-6 sm:px-9"}>
+          <BrowserFrame
+            address={siteAddress(study.liveUrl)}
+            // The window sits a little below the panel's edge, so lifting it never shows a gap.
+            className="-mb-2 rounded-t-[12px] shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] transition-transform duration-700 ease-out group-hover:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+          >
+            <img
+              src={study.cover}
+              {...(srcSet
+                ? {
+                    srcSet,
+                    sizes: wide
+                      ? "(min-width: 1280px) 70vw, 100vw"
+                      : "(min-width: 1280px) 34vw, 100vw",
+                  }
+                : {})}
+              alt={`${project.title} website, top of the home page`}
+              className={`block w-full object-cover object-top ${"aspect-[16/10]"}`}
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          </BrowserFrame>
         </div>
       </Link>
-
-      <CaseStudyLink slug={project.slug} title={project.title} concept={concept} />
     </m.article>
   );
 }

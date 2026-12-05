@@ -191,6 +191,7 @@
 
   * {
     border-color: var(--color-border);
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -900,5 +901,32 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .sam-identity-panel {
     animation: none;
+  }
+}
+
+/* Case study pages. The opening rises in; later sections settle as they scroll into view. Both only
+   move for visitors who have not asked for less motion, and nothing is hidden without support. */
+@media (prefers-reduced-motion: no-preference) {
+  .case-rise {
+    animation: case-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .case-reveal {
+      animation: case-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 220px;
+    }
+  }
+}
+
+@keyframes case-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

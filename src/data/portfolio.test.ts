@@ -22,10 +22,11 @@ describe("portfolio data", () => {
     expect(caseStudies).toEqual(featured);
   });
 
-  it("leads with Velora, then Gloria May Byron and the other concept sites, then weSEEu, then orders the rest from closest-to-a-local-business to most technical", () => {
+  it("leads with Velora, then the two artist websites, then the other concept sites, then weSEEu, then orders the rest from closest-to-a-local-business to most technical", () => {
     expect(featuredProjects.map((project) => project.slug)).toEqual([
       "velora-beauty",
       "gloria-may-byron",
+      "joshua-lindenblatt",
       "hearthline-realty",
       "juniper-ember",
       "everwell",

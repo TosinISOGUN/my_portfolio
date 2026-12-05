@@ -29,15 +29,17 @@ export function WebsitesHeading() {
   );
 }
 
-export function CtaBlock() {
+export function CtaBlock({ title }: { title?: string }) {
+  // On a case study the block is a section of its own, so its heading sits one level higher.
+  const Heading = title ? "h2" : "h3";
   return (
     <section
       className="overflow-hidden rounded-[26px] bg-[#1a1a1a] p-5 text-white sm:p-7"
       aria-labelledby="cta-heading"
     >
-      <h3 id="cta-heading" className={sectionHeading}>
-        Want a website like these?
-      </h3>
+      <Heading id="cta-heading" className={sectionHeading}>
+        {title ?? "Want a website like these?"}
+      </Heading>
       <p className="mt-4 max-w-xl text-[1rem] font-medium leading-7 tracking-[-0.035em] text-white/60">
         Book a free call, or message me on WhatsApp.
       </p>

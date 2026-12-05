@@ -1,10 +1,18 @@
 import { useEffect, useLayoutEffect, type CSSProperties } from "react";
 import { Link, createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { BrowserFrame } from "@/components/BrowserFrame";
+import { siteAddress } from "@/lib/site-address";
+import { CaseStudyScreens } from "@/components/CaseStudyScreens";
 import { PhoneStage } from "@/components/PhoneStage";
-import { SkeletonImage } from "@/components/SkeletonImage";
+import { CtaBlock } from "@/components/sections/BusinessSections";
 import { SiteFooter } from "@/components/sections/SiteFooter";
-import { featuredProjects, getImageSize, projectCaseStudies } from "@/data/portfolio";
+import {
+  featuredProjects,
+  getImageSize,
+  getImageSrcSet,
+  projectCaseStudies,
+} from "@/data/portfolio";
 import { absoluteUrl } from "@/lib/seo";
 import { prepareCaseStudyReturnRestore } from "@/lib/navigation-memory";
 
@@ -59,15 +67,43 @@ export const Route = createFileRoute("/projects/$slug")({
   component: ProjectCaseStudyPage,
 });
 
-/** A section heading with a coloured bar on its left, as on samwrks.in's case studies. */
-function BarHeading({ children, id }: { children: string; id?: string }) {
+/** A large section heading with a short bar of the project's colour above it. */
+function SectionHeading({ children, id }: { children: string; id: string }) {
   return (
     <h2
       id={id}
-      className="border-l-[3px] border-[var(--accent)] pl-3 text-[1.3rem] font-semibold leading-tight tracking-[-0.045em]"
+      className="text-[clamp(1.7rem,4vw,2.8rem)] font-semibold leading-none tracking-[-0.065em] before:mb-4 before:block before:h-[4px] before:w-10 before:rounded-full before:bg-[var(--accent)] before:content-['']"
     >
       {children}
     </h2>
+  );
+}
+
+/** The top of a project's home page, cropped to a wide picture. */
+function TopOfPage({
+  src,
+  alt,
+  sizes,
+  priority = false,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  const srcSet = getImageSrcSet(src);
+  return (
+    <img
+      src={src}
+      {...(srcSet ? { srcSet, sizes } : {})}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      {...(priority ? { fetchPriority: "high" as const } : {})}
+      className={`block w-full object-cover object-top ${className}`}
+    />
   );
 }
 
@@ -75,15 +111,27 @@ function ProjectCaseStudyPage() {
   const project = Route.useLoaderData();
   const router = useRouter();
 
-  // Neighbours follow the order of the Websites tab on the home page.
+  // Neighbours follow the order of the Websites tab on the home page, and wrap round at the ends.
   const order = featuredProjects.map((item) => item.slug);
   const position = order.indexOf(project.slug);
-  const previousSlug = position > 0 ? order[position - 1] : undefined;
-  const nextSlug = position >= 0 && position < order.length - 1 ? order[position + 1] : undefined;
-  const previousProject = featuredProjects.find((item) => item.slug === previousSlug);
-  const nextProject = featuredProjects.find((item) => item.slug === nextSlug);
+  const neighbour = (by: number) => {
+    const slug = order[(position + by + order.length) % order.length];
+    return projectCaseStudies.find((item) => item.slug === slug);
+  };
+  const previousProject = neighbour(-1);
+  const nextProject = neighbour(1);
   const details = featuredProjects.find((item) => item.slug === project.slug);
   const concept = details?.labels.includes("Concept project") ?? false;
+  const building = details?.labels.includes("In development") ?? false;
+  const facts = [
+    { label: "Type", value: project.eyebrow },
+    { label: "My role", value: project.role },
+    {
+      label: "Status",
+      value: concept ? "Concept project" : building ? "In development" : "Live site",
+    },
+    { label: "Built with", value: details?.tags.join(", ") ?? "" },
+  ].filter((fact) => fact.value);
   const tint = { "--accent": details?.accent ?? "#1a1a1a" } as CSSProperties;
   useIsomorphicLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -99,64 +147,50 @@ function ProjectCaseStudyPage() {
     void router.navigate({ to: "/" });
   };
 
+  const wrap = "mx-auto w-full max-w-[1180px] px-4 sm:px-8";
+  const prose = "mt-5 text-[1.08rem] font-medium leading-8 tracking-[-0.025em] text-[#111111]/72";
+
   return (
     <main
-      className="sam-page min-h-dvh bg-[color-mix(in_oklab,var(--accent)_4%,white)] text-[#111111]"
+      key={project.slug}
+      className="sam-page min-h-dvh overflow-x-clip bg-[color-mix(in_oklab,var(--accent)_4%,white)] text-[#111111]"
       style={tint}
     >
-      <div className="mx-auto max-w-[1180px] px-4 py-5 sm:px-8 sm:py-8">
-        <section className="grid gap-10 overflow-hidden rounded-[28px] bg-gradient-to-br from-[color-mix(in_oklab,var(--accent)_18%,white)] to-[color-mix(in_oklab,var(--accent)_5%,white)] p-6 sm:p-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
-          <div className="min-w-0">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-2 text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-[#111111]/55 transition-colors hover:text-[#111111]"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden />
-              Back to home
-            </button>
+      {/* Opening: the project's own colour, darkened a little so white text stays readable on all. */}
+      <header className="bg-[color-mix(in_oklab,var(--accent)_88%,black)] pb-28 text-white sm:pb-44">
+        <div className={`${wrap} pt-6 sm:pt-9`}>
+          <button
+            type="button"
+            onClick={handleBack}
+            className="inline-flex min-h-[44px] items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-[0.1em] text-white/80 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Back to home
+          </button>
 
-            <div className="mt-8 flex flex-wrap items-center gap-2">
-              <p className="text-[1rem] font-semibold tracking-[-0.035em] text-[var(--accent)]">
+          <div className="case-rise mt-8 sm:mt-14">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-[1.05rem] font-semibold tracking-[-0.03em] text-white/85">
                 {project.eyebrow}
               </p>
               {concept ? (
-                <span className="rounded-full bg-white/80 px-3 py-1 text-[0.74rem] font-semibold tracking-[-0.01em] text-[var(--accent)]">
+                <span className="rounded-full bg-white px-3 py-1 text-[0.76rem] font-semibold text-[#111111]">
                   Concept project
                 </span>
               ) : null}
             </div>
-            <h1 className="mt-3 text-[clamp(2.6rem,7vw,5.4rem)] font-semibold leading-[0.92] tracking-[-0.08em] [overflow-wrap:anywhere]">
+            <h1 className="mt-4 max-w-[12ch] text-[clamp(3rem,11vw,8.6rem)] font-semibold leading-[0.9] tracking-[-0.075em] [overflow-wrap:anywhere]">
               {project.title}
             </h1>
-
-            <div className="mt-9 grid gap-7">
-              <div>
-                <BarHeading>Project Overview</BarHeading>
-                <p className="mt-3 max-w-xl text-[1rem] font-medium leading-7 tracking-[-0.03em] text-[#111111]/65">
-                  {project.summary}
-                </p>
-              </div>
-              <div>
-                <BarHeading>Problem</BarHeading>
-                <p className="mt-3 max-w-xl text-[1rem] font-medium leading-7 tracking-[-0.03em] text-[#111111]/65">
-                  {project.challenge}
-                </p>
-              </div>
-              <div>
-                <BarHeading>Solution</BarHeading>
-                <p className="mt-3 max-w-xl text-[1rem] font-medium leading-7 tracking-[-0.03em] text-[#111111]/65">
-                  {project.approach}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <p className="mt-6 max-w-2xl text-[clamp(1.15rem,2.2vw,1.6rem)] font-medium leading-[1.4] tracking-[-0.035em] text-white/85">
+              {project.summary}
+            </p>
+            <div className="mt-8">
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="sam-pill bg-[#1a1a1a] text-white hover:bg-black"
+                className="sam-pill bg-white text-[#111111] hover:bg-white"
               >
                 Live project
                 <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -177,76 +211,147 @@ function ProjectCaseStudyPage() {
               */}
             </div>
           </div>
+        </div>
+      </header>
 
-          <div className="self-center">
-            <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-[16px] border-[8px] border-[#111111] bg-white shadow-[0_34px_70px_-34px_rgb(0_0_0/0.55)]">
-              <div className="aspect-[3/4] overflow-hidden">
-                <img
-                  src={project.cover}
-                  alt={`${project.title} website, top of the home page`}
-                  className="h-full w-full object-cover object-top"
-                  decoding="async"
-                />
-              </div>
+      <div className={`${wrap} -mt-20 sm:-mt-32`}>
+        <BrowserFrame
+          address={siteAddress(project.liveUrl)}
+          className="case-rise rounded-[14px] shadow-[0_50px_90px_-40px_rgb(0_0_0/0.55),0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:rounded-[18px]"
+        >
+          <TopOfPage
+            src={project.cover}
+            alt={`${project.title} website, top of the home page`}
+            sizes="(min-width: 1180px) 1116px, 100vw"
+            priority
+            className="aspect-[4/3] sm:aspect-[16/10]"
+          />
+        </BrowserFrame>
+
+        <dl className="mt-10 grid grid-cols-2 gap-x-5 gap-y-7 sm:mt-14 lg:grid-cols-[1fr_1fr_1fr_1.5fr]">
+          {facts.map((fact) => (
+            <div key={fact.label} className="border-t-2 border-[var(--accent)] pt-3">
+              <dt className="text-[0.85rem] font-medium text-[#111111]/55">{fact.label}</dt>
+              <dd className="mt-1 text-[1.02rem] font-semibold leading-snug tracking-[-0.03em]">
+                {fact.value}
+              </dd>
             </div>
-          </div>
+          ))}
+        </dl>
+
+        <div className="case-reveal grid gap-12 pt-16 sm:pt-24 lg:grid-cols-2 lg:gap-16">
+          <section aria-labelledby="brief-heading">
+            <SectionHeading id="brief-heading">The brief</SectionHeading>
+            <p className={prose}>{project.challenge}</p>
+          </section>
+          <section aria-labelledby="built-heading">
+            <SectionHeading id="built-heading">What I built</SectionHeading>
+            <p className={prose}>{project.approach}</p>
+          </section>
+        </div>
+
+        <section aria-labelledby="decisions-heading" className="case-reveal pt-16 sm:pt-24">
+          <SectionHeading id="decisions-heading">Decisions that shaped it</SectionHeading>
+          <ol className="mt-8 grid gap-5 lg:grid-cols-3">
+            {project.decisions.map((decision, index) => (
+              <li
+                key={decision.label}
+                className="rounded-[22px] bg-[color-mix(in_oklab,var(--accent)_10%,white)] p-6 sm:p-8"
+              >
+                <span
+                  aria-hidden
+                  className="block text-[3.6rem] font-semibold leading-none tracking-[-0.08em] text-[var(--accent)]"
+                >
+                  {index + 1}
+                </span>
+                <h3 className="mt-6 text-[1.35rem] font-semibold leading-tight tracking-[-0.045em]">
+                  {decision.label}
+                </h3>
+                <p className="mt-3 text-[0.98rem] font-medium leading-7 tracking-[-0.02em] text-[#111111]/70">
+                  {decision.value}
+                </p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {project.mobile.length ? (
-          <section aria-labelledby="mobile-heading" className="pt-10 sm:pt-12">
-            <BarHeading id="mobile-heading">On mobile</BarHeading>
-            <PhoneStage className="mt-6" screens={project.mobile} title={project.title} />
+          <section aria-labelledby="mobile-heading" className="case-reveal pt-16 sm:pt-24">
+            <SectionHeading id="mobile-heading">On a phone</SectionHeading>
+            <PhoneStage className="mt-8" screens={project.mobile} title={project.title} />
           </section>
         ) : null}
 
-        <section aria-labelledby="screens-heading" className="pb-12 pt-10 sm:pb-16 sm:pt-12">
-          <BarHeading id="screens-heading">Screens</BarHeading>
-          <div className="mt-6 grid gap-5">
-            {project.gallery.map((image, index) => (
-              <SkeletonImage
-                key={`${project.slug}-${index}`}
-                src={image}
-                alt={`${project.title} screenshot ${index + 1} of ${project.gallery.length}`}
-                className="rounded-[12px] border border-[#111111]/8 bg-white"
-              />
-            ))}
-          </div>
+        <section aria-labelledby="screens-heading" className="pt-16 sm:pt-24">
+          <SectionHeading id="screens-heading">Screens</SectionHeading>
+          <CaseStudyScreens images={project.gallery} title={project.title} />
         </section>
 
-        <nav
-          aria-label="More case studies"
-          className="grid gap-4 border-t border-[#111111]/10 py-8 sm:grid-cols-2 sm:py-10"
-        >
-          {previousProject ? (
-            <Link
-              to="/projects/$slug"
-              params={{ slug: previousProject.slug }}
-              className="group grid gap-2 rounded-[24px] border border-[color-mix(in_oklab,var(--accent)_20%,white)] bg-white/70 p-5 transition-colors hover:bg-white"
-            >
-              <span className="flex items-center gap-2 text-[0.92rem] font-semibold tracking-[-0.03em] text-[#111111]/42">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Previous case study
+        <section aria-labelledby="result-heading" className="case-reveal pt-16 sm:pt-24">
+          <SectionHeading id="result-heading">The result</SectionHeading>
+          <p className="mt-6 max-w-4xl text-[clamp(1.5rem,3.4vw,2.5rem)] font-semibold leading-[1.22] tracking-[-0.05em]">
+            {project.outcome}
+          </p>
+        </section>
+
+        {project.review ? (
+          <section aria-labelledby="review-heading" className="case-reveal pt-16 sm:pt-24">
+            <SectionHeading id="review-heading">What the client said</SectionHeading>
+            <figure className="mt-8 rounded-[24px] bg-[color-mix(in_oklab,var(--accent)_10%,white)] p-6 sm:p-12">
+              <span
+                aria-hidden
+                className="block h-12 text-[6rem] font-semibold leading-none text-[var(--accent)]"
+              >
+                “
               </span>
-              <span className="text-[clamp(1.6rem,4vw,2.6rem)] font-semibold leading-none tracking-[-0.07em]">
-                {previousProject.title}
-              </span>
-            </Link>
-          ) : (
-            <span className="hidden sm:block" aria-hidden />
-          )}
+              <blockquote className="mt-4 max-w-3xl text-[1.2rem] font-medium leading-8 tracking-[-0.03em] sm:text-[1.55rem] sm:leading-10">
+                {project.review.quote}
+              </blockquote>
+              <figcaption className="mt-6 text-[1rem] text-[#111111]/70">
+                <span className="font-semibold text-[#111111]">{project.review.name}</span>,{" "}
+                {project.review.role}
+              </figcaption>
+            </figure>
+          </section>
+        ) : null}
+
+        <div className="pt-16 sm:pt-24">
+          <CtaBlock title="Want one like this?" />
+        </div>
+
+        <nav aria-label="More case studies" className="py-12 sm:py-16">
           {nextProject ? (
             <Link
               to="/projects/$slug"
               params={{ slug: nextProject.slug }}
-              className="group grid gap-2 rounded-[24px] border border-[color-mix(in_oklab,var(--accent)_20%,white)] bg-white/70 p-5 transition-colors hover:bg-white sm:text-right"
+              className="group block"
+              aria-label={`Next case study: ${nextProject.title}`}
             >
-              <span className="flex items-center gap-2 text-[0.92rem] font-semibold tracking-[-0.03em] text-[#111111]/42 sm:justify-end">
+              <span className="flex items-center gap-2 text-[0.95rem] font-semibold text-[#111111]/55">
                 Next case study
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </span>
-              <span className="text-[clamp(1.6rem,4vw,2.6rem)] font-semibold leading-none tracking-[-0.07em]">
+              <span className="mt-2 block text-[clamp(2rem,6vw,4.4rem)] font-semibold leading-none tracking-[-0.07em]">
                 {nextProject.title}
               </span>
+              <span className="mt-6 block overflow-hidden rounded-[18px] border border-[#111111]/10 bg-white">
+                <TopOfPage
+                  src={nextProject.cover}
+                  alt={`${nextProject.title} website, top of the home page`}
+                  sizes="(min-width: 1180px) 1116px, 100vw"
+                  className="aspect-[16/10] transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none sm:aspect-[21/9]"
+                />
+              </span>
+            </Link>
+          ) : null}
+          {previousProject ? (
+            <Link
+              to="/projects/$slug"
+              params={{ slug: previousProject.slug }}
+              className="mt-6 inline-flex min-h-[44px] items-center gap-2 text-[0.95rem] font-semibold text-[#111111]/60 transition-colors hover:text-[#111111]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              Previous: {previousProject.title}
             </Link>
           ) : null}
         </nav>

@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, type CSSProperties } from "react";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { BrowserFrame } from "@/components/BrowserFrame";
-import { siteAddress } from "@/lib/site-address";
 import { CaseNav } from "@/components/CaseNav";
 import { CaseStudyScreens } from "@/components/CaseStudyScreens";
 import { PhoneStage } from "@/components/PhoneStage";
@@ -196,10 +194,7 @@ function ProjectCaseStudyPage() {
       </header>
 
       <div className={`${wrap} -mt-20 sm:-mt-32`}>
-        <BrowserFrame
-          address={siteAddress(project.liveUrl)}
-          className="case-rise rounded-[14px] shadow-[0_50px_90px_-40px_rgb(0_0_0/0.55),0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:rounded-[18px]"
-        >
+        <div className="case-rise overflow-hidden rounded-[14px] shadow-[0_50px_90px_-40px_rgb(0_0_0/0.55),0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:rounded-[18px]">
           <TopOfPage
             src={project.cover}
             alt={`${project.title} website, top of the home page`}
@@ -207,7 +202,7 @@ function ProjectCaseStudyPage() {
             priority
             className="aspect-[4/3] sm:aspect-[16/10]"
           />
-        </BrowserFrame>
+        </div>
 
         <dl className="mt-10 grid grid-cols-2 gap-x-5 gap-y-7 sm:mt-14 lg:grid-cols-[1fr_1fr_1fr_1.5fr]">
           {facts.map((fact) => (

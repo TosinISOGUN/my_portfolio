@@ -9,19 +9,10 @@ import {
 } from "react";
 import { Link } from "@tanstack/react-router";
 import { LazyMotion, m, useInView, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  Facebook,
-  Github,
-  Mail,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calendar, Github, Mail, MessageCircle } from "lucide-react";
 // The resume link is hidden for now. To show it again, uncomment this import, add
 // ArrowDownToLine to the lucide-react import, and uncomment the Resume link in IdentityPanel.
 // import resumePdf from "@/assets/OLUWATOMISIN_ISOGUN_RESUME.pdf";
-import { ThreadsIcon } from "@/components/ThreadsIcon";
 import { SkeletonImage } from "@/components/SkeletonImage";
 import { CtaBlock, Faq } from "@/components/sections/BusinessSections";
 import { SiteFooter } from "@/components/sections/SiteFooter";
@@ -368,24 +359,6 @@ function IdentityPanel() {
             aria-label="GitHub"
           >
             <Github className="h-4 w-4 text-[#181717]" aria-hidden />
-          </a>
-          <a
-            href={profile.facebook}
-            target="_blank"
-            rel="noreferrer"
-            className="sam-social-pill"
-            aria-label="Facebook"
-          >
-            <Facebook className="h-4 w-4 text-[#1877F2]" aria-hidden />
-          </a>
-          <a
-            href={profile.threads}
-            target="_blank"
-            rel="noreferrer"
-            className="sam-social-pill"
-            aria-label="Threads"
-          >
-            <ThreadsIcon className="h-4 w-4 text-black" />
           </a>
           {/* The LinkedIn link is hidden for now. To show it again, uncomment this link.
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="sam-social-pill">

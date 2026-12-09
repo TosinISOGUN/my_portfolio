@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { LazyMotion, m, useInView, useReducedMotion, type MotionStyle } from "framer-motion";
+import { LazyMotion, m, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,9 +13,6 @@ import {
 // The resume link is hidden for now. To show it again, uncomment this import, add
 // ArrowDownToLine to the lucide-react import, and uncomment the Resume link in IdentityPanel.
 // import resumePdf from "@/assets/OLUWATOMISIN_ISOGUN_RESUME.pdf";
-import { BrowserFrame } from "@/components/BrowserFrame";
-import { siteAddress } from "@/lib/site-address";
-import { PhoneStage } from "@/components/PhoneStage";
 import { ThreadsIcon } from "@/components/ThreadsIcon";
 import { SkeletonImage } from "@/components/SkeletonImage";
 import { CtaBlock, Faq } from "@/components/sections/BusinessSections";
@@ -26,8 +23,8 @@ import {
   whatsappUrl,
   certifications,
   featuredProjects,
-  websiteCollages,
-  websitePictureOverrides,
+  conceptDesigns,
+  projectHeroes,
   getHeroRank,
   getImageSrcSet,
   profile,
@@ -67,7 +64,12 @@ const loadMotionFeatures = () => import("@/lib/motion-features").then((module) =
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export function ReferencePortfolioHome() {
+export function ReferencePortfolioHome({
+  initialView,
+}: {
+  /** The tab to open on, from /?view=... (the case study pages link to both tabs). */
+  initialView?: ViewMode | undefined;
+} = {}) {
   const [view, setView] = useState<ViewMode>("websites");
   const contentScrollRef = useRef<HTMLElement>(null);
   const switchedByVisitor = useRef(false);
@@ -79,8 +81,11 @@ export function ReferencePortfolioHome() {
     if (isViewMode(pendingView)) {
       setView(pendingView);
       setAnimateIn(false);
+    } else if (isViewMode(initialView)) {
+      setView(initialView);
+      setAnimateIn(false);
     }
-  }, []);
+  }, [initialView]);
 
   const workSamples = useMemo(
     () =>
@@ -149,7 +154,7 @@ export function ReferencePortfolioHome() {
   return (
     <LazyMotion features={loadMotionFeatures} strict>
       <main className="sam-page min-h-screen bg-white text-[#111111]">
-        <div className="grid min-h-screen lg:grid-cols-[clamp(280px,24vw,330px)_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="grid min-h-screen lg:grid-cols-[clamp(260px,22vw,300px)_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
           <IdentityPanel />
 
           <section
@@ -162,11 +167,11 @@ export function ReferencePortfolioHome() {
             data-case-study-return-view={view}
             className="min-w-0 border-[#111111]/10 lg:border-l"
           >
-            <div className="sticky top-0 z-20 border-b border-[#111111]/10 bg-white px-3 py-2.5 sm:px-8 sm:py-3 lg:px-5">
+            <div className="sticky top-0 z-20 border-b border-[#111111]/10 bg-white px-3 py-2.5 sm:px-8 sm:py-3 lg:px-3">
               <ViewSwitcher value={view} onChange={handleViewChange} />
             </div>
 
-            <div className="px-3 py-4 sm:px-8 sm:py-5 lg:px-5">
+            <div className="px-3 py-4 sm:px-8 sm:py-5 lg:px-3">
               <h2 className="sr-only">{viewLabels[view]}</h2>
               <>
                 {view === "samples" ? (
@@ -177,21 +182,21 @@ export function ReferencePortfolioHome() {
                   </m.div>
                 ) : view === "websites" ? (
                   <m.div key="websites" className="grid gap-8" initial={false}>
+                    {conceptDesigns.map((design, index) => (
+                      <Fragment key={design.slug}>
+                        {index > 0 ? <hr className="my-2 h-px border-0 bg-[#111111]/10" /> : null}
+                        <ConceptFrame
+                          priority={index === 0}
+                          title={design.title}
+                          hero={design.hero}
+                          animateIn={animateIn}
+                        />
+                      </Fragment>
+                    ))}
                     {workSamples.map((project, index) => (
                       <Fragment key={project.slug}>
-                        {index > 0 ? <hr className="my-2 h-px border-0 bg-[#111111]/10" /> : null}
-                        <div className="grid gap-8">
-                          <WebsiteFrame project={project} animateIn={animateIn} index={index} />
-                          {websiteCollages[project.slug] ? (
-                            <WebsiteFrame
-                              project={project}
-                              animateIn={animateIn}
-                              index={index}
-                              picture={websiteCollages[project.slug]}
-                            />
-                          ) : null}
-                          <WebsitePhones project={project} animateIn={animateIn} index={index} />
-                        </div>
+                        <hr className="my-2 h-px border-0 bg-[#111111]/10" />
+                        <WebsiteFrame project={project} animateIn={animateIn} index={index} />
                       </Fragment>
                     ))}
                     <CtaBlock />
@@ -755,81 +760,25 @@ function WorkHistoryCard({
 
 /**
  * One project in the "Websites I've built" tab, shown the way samwrks.in shows its work: a large
- * picture of the site in a rounded frame and nothing else. The picture is the link to the case
- * study, named for keyboard and screen readers with the project title (and "concept project").
+ * picture of the site in a rounded frame and nothing else. The picture is the first screen of the
+ * site (its hero), and it is the link to the case study, named for keyboard and screen readers with
+ * the project title.
  */
 function WebsiteFrame({
   project,
   animateIn,
   index = 0,
-  picture,
 }: {
   project: CaseStudyCardProject;
   animateIn: boolean;
   index?: number;
-  /** A different picture for this project (the collage). It repeats the main link, so it is hidden from keyboards and screen readers. */
-  picture?: string | undefined;
 }) {
   const reduce = useReducedMotion() || !animateIn;
-  const overview = picture !== undefined;
-  const cover = picture ?? websitePictureOverrides[project.slug] ?? project.caseStudy?.cover;
-  if (!cover) return null;
-
-  const concept = project.labels.includes("Concept project");
-  // The first picture is the largest thing above the fold, so it is visible in the page as it is
-  // sent instead of waiting for the scripts to fade it in.
-  const leadPicture = index === 0 && !overview;
+  const hero = projectHeroes[project.slug];
+  if (!hero) return null;
 
   return (
     <m.article
-      initial={reduce || leadPicture ? false : { opacity: 0, y: 36 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={projectInView}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: index < 3 ? index * 0.09 : 0 }}
-    >
-      <Link
-        to="/projects/$slug"
-        params={{ slug: project.slug }}
-        onClick={rememberCaseStudyReturn}
-        {...(overview
-          ? { "aria-hidden": true, tabIndex: -1 }
-          : {
-              "aria-label": `${project.title}${concept ? ", concept project" : ""}: read the case study`,
-            })}
-        className="group block overflow-hidden rounded-[12px] bg-[#ededed]"
-      >
-        <div className="transition-transform duration-700 group-hover:scale-[1.012] motion-reduce:transition-none">
-          <SkeletonImage
-            src={cover}
-            priority={leadPicture}
-            alt={`${project.title}${concept ? " (concept project)" : ""} ${overview ? "whole home page, in columns" : "website preview"}`}
-          />
-        </div>
-      </Link>
-    </m.article>
-  );
-}
-
-/**
- * The mobile view of a project, in phone frames, for the projects that have phone screenshots.
- * Like the desktop picture it opens the case study, and it is hidden from keyboard and screen
- * readers, who already have the desktop picture's link.
- */
-function WebsitePhones({
-  project,
-  animateIn,
-  index = 0,
-}: {
-  project: CaseStudyCardProject;
-  animateIn: boolean;
-  index?: number;
-}) {
-  const reduce = useReducedMotion() || !animateIn;
-  const phones = project.caseStudy?.mobile ?? [];
-  if (!phones.length) return null;
-
-  return (
-    <m.div
       initial={reduce ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={projectInView}
@@ -839,21 +788,54 @@ function WebsitePhones({
         to="/projects/$slug"
         params={{ slug: project.slug }}
         onClick={rememberCaseStudyReturn}
-        aria-hidden
-        tabIndex={-1}
-        className="block"
+        aria-label={`${project.title}: read the case study`}
+        className="group block overflow-hidden rounded-[12px] bg-[#ededed]"
       >
-        <PhoneStage screens={phones} title={project.title} />
+        <div className="transition-transform duration-700 group-hover:scale-[1.012] motion-reduce:transition-none">
+          <SkeletonImage src={hero} alt={`${project.title} website, first screen`} />
+        </div>
       </Link>
-    </m.div>
+    </m.article>
   );
 }
 
 /**
- * One project in the "Case studies" tab: a panel in the project's own colour (darkened a little, as
- * at the top of its case study) with the name, a one-line summary and the top of the site in a
- * browser window rising from the bottom edge. The whole panel is one link. The lead project runs the
- * full width; the rest sit two to a row on wide screens, so the list can be scanned.
+ * A landing page designed for an imagined business, in the same large rounded frame as a project.
+ * It has no case study, so the picture is not a link.
+ */
+function ConceptFrame({
+  title,
+  hero,
+  animateIn,
+  priority = false,
+}: {
+  title: string;
+  hero: string;
+  animateIn: boolean;
+  /** The first picture is the largest thing above the fold, so it is visible as the page is sent. */
+  priority?: boolean;
+}) {
+  const reduce = useReducedMotion() || !animateIn;
+
+  return (
+    <m.article
+      initial={reduce || priority ? false : { opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={projectInView}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="overflow-hidden rounded-[12px] bg-[#ededed]">
+        <SkeletonImage src={hero} priority={priority} alt={`${title} website, first screen`} />
+      </div>
+    </m.article>
+  );
+}
+
+/**
+ * One project in the "Case studies" tab: a thumbnail of the site's first screen with the project's
+ * name and one-line summary in a dark strip beneath it. The whole card is one link. The
+ * lead project runs the full width; the rest sit two to a row on wide screens, so the list can be
+ * scanned.
  */
 function CaseStudyCover({
   project,
@@ -868,17 +850,14 @@ function CaseStudyCover({
 }) {
   const reduce = useReducedMotion() || !animateIn;
   const study = project.caseStudy;
-  if (!study?.cover) return null;
+  const hero = projectHeroes[project.slug];
+  if (!study || !hero) return null;
 
-  const concept = project.labels.includes("Concept project");
   const building = project.labels.includes("In development");
-  const status = concept ? "Concept project" : building ? "In development" : null;
-  const tint = { "--accent": project.accent } as MotionStyle;
-  const srcSet = getImageSrcSet(study.cover);
+  const srcSet = getImageSrcSet(hero);
 
   return (
     <m.article
-      style={tint}
       className={wide ? "min-w-0 xl:col-span-2" : "min-w-0"}
       initial={reduce || index === 0 ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -889,69 +868,51 @@ function CaseStudyCover({
         to="/projects/$slug"
         params={{ slug: project.slug }}
         onClick={rememberCaseStudyReturn}
-        className="group flex h-full flex-col overflow-hidden rounded-[18px] bg-[color-mix(in_oklab,var(--accent)_88%,black)] text-white"
+        className="group relative block overflow-hidden rounded-[18px] bg-[#111111] text-white"
       >
-        <div
-          className={`flex flex-1 flex-col p-6 sm:p-9 ${wide ? "items-center text-center" : "items-start"}`}
-        >
-          <div className={`flex flex-wrap items-center gap-3 ${wide ? "justify-center" : ""}`}>
-            <p className="text-[0.95rem] font-semibold tracking-[-0.025em] text-white/85">
-              {study.eyebrow}
-            </p>
-            {status ? (
-              <span className="rounded-full bg-white px-3 py-1 text-[0.72rem] font-semibold text-[#111111]">
-                {status}
-              </span>
-            ) : null}
-          </div>
-          <h3
-            className={`mt-4 font-semibold leading-[0.92] tracking-[-0.07em] [overflow-wrap:anywhere] ${
-              wide ? "text-[clamp(2.4rem,6.4vw,5.6rem)]" : "text-[clamp(2.1rem,4vw,3.2rem)]"
-            }`}
-          >
-            {project.title}
-          </h3>
-          <p
-            className={`mt-4 max-w-xl font-medium leading-[1.45] tracking-[-0.03em] text-white/85 ${
-              wide ? "text-[clamp(1.05rem,1.8vw,1.35rem)]" : "text-[1.02rem]"
-            }`}
-          >
-            {study.summary}
-          </p>
-          <div className="mt-auto pt-6">
-            <span className="sam-pill bg-white text-[#111111]">
-              Read full case study
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                aria-hidden
-              />
-            </span>
-          </div>
+        <div className="overflow-hidden">
+          <img
+            src={hero}
+            {...(srcSet
+              ? {
+                  srcSet,
+                  sizes: wide
+                    ? "(min-width: 1280px) calc(100vw - 420px), 100vw"
+                    : "(min-width: 1280px) calc((100vw - 460px) / 2), 100vw",
+                }
+              : {})}
+            alt={`${project.title} website, first screen`}
+            className="block aspect-[16/9] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            loading={index === 0 ? "eager" : "lazy"}
+            decoding="async"
+          />
         </div>
-
-        {/* The lead picture is held narrower, so on a desktop screen the whole panel is seen at once. */}
-        <div className={wide ? "mx-auto w-full max-w-[900px] px-6 sm:px-14" : "px-6 sm:px-9"}>
-          <BrowserFrame
-            address={siteAddress(study.liveUrl)}
-            // The window sits a little below the panel's edge, so lifting it never shows a gap.
-            className="-mb-2 rounded-t-[12px] shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] transition-transform duration-700 ease-out group-hover:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-          >
-            <img
-              src={study.cover}
-              {...(srcSet
-                ? {
-                    srcSet,
-                    sizes: wide
-                      ? "(min-width: 1280px) 70vw, 100vw"
-                      : "(min-width: 1280px) 34vw, 100vw",
-                  }
-                : {})}
-              alt={`${project.title} website, top of the home page`}
-              className={`block w-full object-cover object-top ${"aspect-[16/10]"}`}
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
+        {building ? (
+          <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[0.72rem] font-semibold text-[#111111] shadow-[0_2px_10px_rgb(0_0_0/0.25)]">
+            In development
+          </span>
+        ) : null}
+        <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
+          <div className="min-w-0">
+            <h3
+              className={`font-semibold leading-[1] tracking-[-0.055em] [overflow-wrap:anywhere] ${
+                wide ? "text-[clamp(1.6rem,3vw,2.5rem)]" : "text-[clamp(1.35rem,2vw,1.7rem)]"
+              }`}
+            >
+              {project.title}
+            </h3>
+            <p className="mt-1.5 max-w-xl text-[0.92rem] font-medium leading-[1.4] tracking-[-0.025em] text-white/70">
+              {study.summary}
+            </p>
+          </div>
+          <span className="sam-pill hidden shrink-0 bg-white text-[#111111] sm:inline-flex">
+            Read full case study
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+              aria-hidden
             />
-          </BrowserFrame>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 sm:hidden" aria-hidden />
         </div>
       </Link>
     </m.article>

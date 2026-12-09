@@ -963,7 +963,7 @@ button:focus-visible,
     left: 0;
     width: 100%;
     height: 50.5%;
-    background: #111111;
+    background: #ffffff;
     animation-duration: 0.8s;
     animation-delay: 1.35s;
     animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
@@ -985,7 +985,7 @@ button:focus-visible,
     align-items: center;
     justify-content: center;
     padding: 0 1.25rem;
-    color: #ffffff;
+    color: #111111;
     text-align: center;
     animation: sam-reveal-text-out 0.4s ease-in 1.2s both;
   }
@@ -995,7 +995,7 @@ button:focus-visible,
     font-size: clamp(1.7rem, 4.2vw, 3rem);
     font-weight: 700;
     line-height: 1;
-    color: rgb(255 255 255 / 0.78);
+    color: rgb(17 17 17 / 0.62);
     transform: rotate(-3deg);
     animation: sam-reveal-fade 0.6s ease-out 0.05s both;
   }
@@ -1022,7 +1022,7 @@ button:focus-visible,
     width: min(240px, 50vw);
     height: 2px;
     margin-top: 1.6rem;
-    background: #ffffff;
+    background: #111111;
     transform-origin: left center;
     animation: sam-reveal-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
   }

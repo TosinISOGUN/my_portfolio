@@ -185,7 +185,7 @@ export function ReferencePortfolioHome({
                     {conceptDesigns.map((design, index) => (
                       <Fragment key={design.slug}>
                         <ConceptFrame
-                          priority={index === 0}
+                          priority={index < 2}
                           title={design.title}
                           hero={design.hero}
                           animateIn={animateIn}

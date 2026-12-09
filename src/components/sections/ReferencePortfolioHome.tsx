@@ -1,4 +1,12 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { LazyMotion, m, useInView, useReducedMotion } from "framer-motion";
 import {
@@ -186,6 +194,7 @@ export function ReferencePortfolioHome({
                       <Fragment key={design.slug}>
                         <ConceptFrame
                           priority={index < 2}
+                          order={index}
                           title={design.title}
                           hero={design.hero}
                           animateIn={animateIn}
@@ -808,12 +817,15 @@ function ConceptFrame({
   hero,
   animateIn,
   priority = false,
+  order = 0,
 }: {
   title: string;
   hero: string;
   animateIn: boolean;
   /** The first picture is the largest thing above the fold, so it is visible as the page is sent. */
   priority?: boolean;
+  /** Position among the first pictures, which fade in one after the other. */
+  order?: number;
 }) {
   const reduce = useReducedMotion() || !animateIn;
 
@@ -824,7 +836,10 @@ function ConceptFrame({
       viewport={projectInView}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="overflow-hidden rounded-[12px] bg-[#ededed]">
+      <div
+        className={`overflow-hidden rounded-[12px] bg-[#ededed] ${priority ? "sam-thumb-in" : ""}`}
+        style={{ "--thumb-order": order } as CSSProperties}
+      >
         <SkeletonImage src={hero} priority={priority} alt={`${title} website, first screen`} />
       </div>
     </m.article>

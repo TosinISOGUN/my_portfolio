@@ -930,3 +930,17 @@ button:focus-visible,
     transform: none;
   }
 }
+
+/* The first thumbnails of the Websites tab fade in on their own, with no script, so they show with the
+   first paint instead of waiting for the page to start up. */
+@keyframes sam-thumb-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sam-thumb-in {
+    animation: sam-thumb-in 0.7s ease-out both;
+    animation-delay: calc(var(--thumb-order, 0) * 120ms);
+  }
+}

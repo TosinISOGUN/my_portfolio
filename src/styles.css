@@ -5,7 +5,7 @@
 @font-face {
   font-family: "Archivo Black";
   src: url("./assets/fonts/archivo-black-latin.woff2") format("woff2");
-  font-display: swap;
+  font-display: block;
   font-style: normal;
   font-weight: 400;
 }
@@ -29,7 +29,7 @@
 @font-face {
   font-family: "Caveat";
   src: url("./assets/fonts/caveat-latin.woff2") format("woff2");
-  font-display: swap;
+  font-display: block;
   font-style: normal;
   font-weight: 400 700;
 }
@@ -185,8 +185,16 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Keep the page width the same whether or not a scrollbar is showing. */
-    scrollbar-gutter: stable;
+    /* The browser scrollbar is hidden (studio rule): the page still scrolls with wheel, touch, keys
+       and drag, and the page width never changes. */
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  .sam-identity-panel::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   * {
@@ -621,15 +629,6 @@
     padding-bottom: 0.9rem !important;
   }
 
-  .sam-identity-panel::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .sam-identity-panel::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: rgb(17 17 17 / 0.12);
-  }
-
   .sam-dev-note {
     display: block !important;
     visibility: visible !important;
@@ -942,5 +941,140 @@ button:focus-visible,
   .sam-thumb-in {
     animation: sam-thumb-in 0.7s ease-out both;
     animation-delay: calc(var(--thumb-order, 0) * 120ms);
+  }
+}
+
+/* Opening reveal (components/LoadReveal.tsx). Only for visitors who have not asked for less motion. */
+.sam-reveal {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sam-reveal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    animation: sam-reveal-release 0s linear 2.2s both;
+  }
+  .sam-reveal-shutter {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50.5%;
+    background: #111111;
+    animation-duration: 0.8s;
+    animation-delay: 1.35s;
+    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+    animation-fill-mode: both;
+  }
+  .sam-reveal-top {
+    top: 0;
+    animation-name: sam-reveal-up;
+  }
+  .sam-reveal-bottom {
+    bottom: 0;
+    animation-name: sam-reveal-down;
+  }
+  .sam-reveal-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.25rem;
+    color: #ffffff;
+    text-align: center;
+    animation: sam-reveal-text-out 0.4s ease-in 1.2s both;
+  }
+  .sam-reveal-role {
+    margin: 0 0 0.4rem;
+    font-family: "Caveat", cursive;
+    font-size: clamp(1.7rem, 4.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.78);
+    transform: rotate(-3deg);
+    animation: sam-reveal-fade 0.6s ease-out 0.05s both;
+  }
+  .sam-reveal-name {
+    margin: 0;
+    font-family: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(2.3rem, 9.6vw, 9.8rem);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+  .sam-reveal-line {
+    display: block;
+    overflow: hidden;
+    padding: 0.04em 0.05em 0.1em;
+  }
+  .sam-reveal-line > span {
+    display: block;
+    animation: sam-reveal-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sam-reveal-rule {
+    display: block;
+    width: min(240px, 50vw);
+    height: 2px;
+    margin-top: 1.6rem;
+    background: #ffffff;
+    transform-origin: left center;
+    animation: sam-reveal-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+  }
+}
+@keyframes sam-reveal-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes sam-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sam-reveal-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sam-reveal-text-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes sam-reveal-up {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@keyframes sam-reveal-down {
+  to {
+    transform: translateY(101%);
+  }
+}
+/* While the cover is up the page does not scroll. The lock lifts by itself when the shutters are open,
+   whether or not any script has run. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.sam-reveal) {
+    overflow: hidden;
+    animation: sam-reveal-unlock 0.01s linear 2.15s both;
+  }
+}
+@keyframes sam-reveal-unlock {
+  to {
+    overflow: visible;
+  }
+}
+
+/* Once the shutters are open the cover is hidden for good. */
+@keyframes sam-reveal-release {
+  to {
+    visibility: hidden;
   }
 }

@@ -246,6 +246,74 @@ export const websiteCollages: Record<string, string> = Object.fromEntries(
   ]),
 );
 
+// Heroes: the first screen of each site, all about 16:9, in product_showcase/_hero/<slug>.webp (one per
+// project, the picture shown on the Websites tab and as the thumbnail on the Case studies tab).
+// product_showcase/_concepts/<slug>.webp holds the same for the concept designs, which have no case study.
+const heroModules = import.meta.glob("../assets/product_showcase/_hero/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+}) as ScreenshotModule;
+registerSizes(heroModules);
+
+export const projectHeroes: Record<string, string> = Object.fromEntries(
+  Object.entries(heroModules).map(([path, url]) => [
+    (path.split("/").pop() ?? "").replace(".webp", ""),
+    url,
+  ]),
+);
+
+const conceptModules = import.meta.glob("../assets/product_showcase/_concepts/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+}) as ScreenshotModule;
+registerSizes(conceptModules);
+
+// Landing pages designed for imagined businesses. They sit after the projects on the Websites tab as a
+// hero picture only: no link and no case study. Newest first. The slug is the picture's file name.
+const conceptNames: [slug: string, name: string][] = [
+  ["slubline", "Slubline Window Workroom"],
+  ["quarterjewel", "Quarterjewel Watch Repair"],
+  ["faintlight-sky", "Faintlight Sky Tours"],
+  ["hollowmere-clay", "Hollowmere Clay Studio"],
+  ["sharp-sunday", "Sharp Sunday Barbershop"],
+  ["runout-records", "Runout Records"],
+  ["ninth-hour-ramen", "Ninth Hour Ramen"],
+  ["mirrorline-detailing", "Mirrorline"],
+  ["marrowgate", "Marrowgate"],
+  ["big-tuppence", "Big Tuppence"],
+  ["silverfen-studio", "Silverfen Studio"],
+  ["stemhollow", "Stemhollow"],
+  ["ottermoor", "Ottermoor"],
+  ["amberfold-homes", "Amberfold Homes"],
+  ["rimeway", "Rimeway"],
+  ["halfshaft-garage", "Halfshaft Garage"],
+  ["furnace-row-barbell", "Furnace Row Barbell"],
+  ["mosswick-landscapes", "Mosswick Landscapes"],
+  ["huewater-colour", "Huewater Colour Studio"],
+  ["sloe-and-silk", "Sloe and Silk"],
+  ["plumbline-clinic", "Plumbline Pain and Injury"],
+  ["northpace-therapy", "Northpace Sports Therapy"],
+  ["kilnfield-roofing", "Kilnfield Roofing"],
+  ["longshore-physio", "Longshore Physio"],
+  ["tideturn-physio", "Tideturn Physio"],
+  ["glasshall", "Glasshall Strength Club"],
+  ["meadowcomb", "Meadowcomb Day Spa"],
+  ["pale-mint", "Pale Mint"],
+  ["cedar-and-needle", "Cedar and Needle"],
+  ["rainlight-garage", "Rainlight Garage"],
+  ["ridgeline-slate", "Ridgeline and Slate Roofing"],
+  ["saltwind-cuts", "Saltwind Cuts"],
+  ["lisse-atelier", "Lisse Atelier"],
+  ["axial-row", "Axial Row Chiropractic"],
+];
+
+export const conceptDesigns = conceptNames.flatMap(([slug, title]) => {
+  const hero = Object.entries(conceptModules).find(([path]) => path.endsWith(`/${slug}.webp`))?.[1];
+  return hero ? [{ slug, title, hero }] : [];
+});
+
 const certificationFiles = import.meta.glob("../assets/certifications/*.{png,jpeg,jpg}", {
   eager: true,
   import: "default",
@@ -542,8 +610,7 @@ export const certifications = certificationModules.map(([path, image], index) =>
 // Repository links ("github" here, "githubUrl" on the case studies) are commented out on purpose;
 // uncomment them, and the block in src/routes/projects/$slug.tsx, to show them again.
 // Velora Beauty leads, then Gloria May Byron and Joshua Lindenblatt (real artist websites), then the other concept sites
-// built for fictional businesses, so a business owner sees them first. Each concept says "Concept
-// project" so nobody mistakes them for clients. weSEEu, a product in development, follows them.
+// built for fictional businesses, so a business owner sees them first. weSEEu, a product in development, follows them.
 export const featuredProjects = [
   {
     title: "Velora Beauty",
@@ -551,7 +618,7 @@ export const featuredProjects = [
     accent: "#243B7A",
     studio: "Beauty brand concept",
     tags: ["React 19", "TanStack Start", "Tailwind CSS", "Shop and bag flow"],
-    labels: ["Concept project", "Online shop", "Mobile-friendly"],
+    labels: ["Online shop", "Mobile-friendly"],
     signals: ["Shop and collections", "Routine builder", "Bag and checkout"],
     link: "https://velorabeautyy.vercel.app",
     // github: "https://github.com/TosinISOGUN/velora_beauty",
@@ -594,7 +661,7 @@ export const featuredProjects = [
     accent: "#2F5D4B",
     studio: "Real estate brokerage concept",
     tags: ["React 19", "TanStack Start", "Leaflet map", "Search in the page address"],
-    labels: ["Concept project", "Home search and map", "Mobile-friendly"],
+    labels: ["Home search and map", "Mobile-friendly"],
     signals: ["Home search", "Map view", "Showing requests"],
     link: "https://hearthlinerealty.vercel.app",
     // github: "https://github.com/TosinISOGUN/hearthline_realty",
@@ -609,7 +676,7 @@ export const featuredProjects = [
     accent: "#B4542F",
     studio: "Restaurant concept",
     tags: ["React 19", "TanStack Start", "Tailwind CSS", "Ordering demo"],
-    labels: ["Concept project", "Menu and ordering", "Table reservations"],
+    labels: ["Menu and ordering", "Table reservations"],
     signals: ["Tabbed menu", "Pickup ordering", "Reservations"],
     link: "https://juniperandember.vercel.app/",
     // github: "https://github.com/TosinISOGUN/juniper_and_ember",
@@ -624,7 +691,7 @@ export const featuredProjects = [
     accent: "#2F6F66",
     studio: "Clinic website concept",
     tags: ["React 19", "TanStack Start", "Tailwind CSS", "Accessible forms"],
-    labels: ["Concept project", "Clear service pages", "Mobile-friendly"],
+    labels: ["Clear service pages", "Mobile-friendly"],
     signals: ["Service pages", "Plain language", "Contact form"],
     link: "https://everwelldental.vercel.app",
     // github: "https://github.com/TosinISOGUN/everwell_dental",
@@ -639,7 +706,7 @@ export const featuredProjects = [
     accent: "#17283B",
     studio: "Family law firm concept",
     tags: ["React 19", "TanStack Start", "Tailwind CSS", "Accessible forms"],
-    labels: ["Concept project", "Practice area pages", "Mobile-friendly"],
+    labels: ["Practice area pages", "Mobile-friendly"],
     signals: ["Practice area pages", "Plain-language articles", "Consultation form"],
     link: "https://alder-rowe.vercel.app/",
     // github: "https://github.com/TosinISOGUN/alder_rowe",
@@ -760,7 +827,7 @@ export const featuredProjects = [
     accent: "#2563EB",
     studio: "Payroll and compliance platform",
     tags: ["React", "Product Marketing UI", "Pricing Flow"],
-    labels: ["Concept project", "Pricing page", "Mobile-friendly"],
+    labels: ["Pricing page", "Mobile-friendly"],
     signals: ["Compliance messaging", "Platform storytelling", "Pricing clarity"],
     link: "https://payflow-rose-ten.vercel.app/",
     problem:
@@ -809,14 +876,14 @@ export const projectCaseStudies = [
     liveUrl: "https://velorabeautyy.vercel.app",
     // githubUrl: "https://github.com/TosinISOGUN/velora_beauty",
     cover: veloraHome,
-    summary: "Concept: online beauty shop with a routine builder and a bag.",
+    summary: "Online beauty shop with a routine builder and a bag.",
     challenge:
       "A concept project for a fictional beauty label aimed at adult women of many ages and skin tones. The site had to feel colour-forward and confident while keeping shopping simple. Velora is not a real brand.",
     approach:
       "I built fifteen pages: home, shop, three collections, six product pages, a routine builder, our story, a bag, checkout and contact. Every top-level page opens on a full-bleed photograph, and product packaging is drawn as shaded vector art that takes the colour of the selected shade.",
     outcome:
       "A complete demo storefront with a dark and a light theme. Prices, shades and policies are sample content: nothing is charged or shipped, and no form sends anything.",
-    metrics: ["Concept project", "15 pages", "Shop and bag flow", "Dark and light themes"],
+    metrics: ["15 pages", "Shop and bag flow", "Dark and light themes"],
     decisions: [
       {
         label: "Photography First",
@@ -926,14 +993,14 @@ export const projectCaseStudies = [
     liveUrl: "https://hearthlinerealty.vercel.app",
     // githubUrl: "https://github.com/TosinISOGUN/hearthline_realty",
     cover: hearthlineHome,
-    summary: "Concept: real estate site with home search, a map and showing requests.",
+    summary: "Real estate site with home search, a map and showing requests.",
     challenge:
       "A concept project for a fictional boutique brokerage in Raleigh. Buyers needed to find a home quickly, and sellers needed a clear way to get in touch. Hearthline is not a real brokerage.",
     approach:
       "I built eight pages plus a page for each sample home. Search filters by place, price, bedrooms, type and features, and keeps its state in the page address. Visitors can switch between a list and a map, open a photo gallery, save homes for the visit, and send a showing, valuation or contact request.",
     outcome:
       "A complete demo site. The homes, prices and agents are sample content, the map shows approximate areas only, and the forms send nothing.",
-    metrics: ["Concept project", "Home search", "Map view", "Showing requests"],
+    metrics: ["Home search", "Map view", "Showing requests"],
     decisions: [
       {
         label: "Search You Can Share",
@@ -962,14 +1029,14 @@ export const projectCaseStudies = [
     liveUrl: "https://juniperandember.vercel.app/",
     // githubUrl: "https://github.com/TosinISOGUN/juniper_and_ember",
     cover: juniperHome,
-    summary: "Concept: restaurant site with a menu, pickup ordering and reservations.",
+    summary: "Restaurant site with a menu, pickup ordering and reservations.",
     challenge:
       "A concept project for a fictional wood-fired restaurant in Austin. The site had to sell the mood on the first screen and still make the menu, ordering and booking easy to reach. Juniper & Ember is not a real restaurant.",
     approach:
       "I built nine pages: a tabbed menu, pickup ordering with a cart and a demo checkout, reservations, a gallery with a lightbox, and a dark and a cream theme. Every top-level page opens on a full-bleed photograph.",
     outcome:
       "A complete demo site. The address, hours, menu and prices are sample content, and nothing books a table or takes an order.",
-    metrics: ["Concept project", "9 pages", "Pickup ordering", "Reservations"],
+    metrics: ["9 pages", "Pickup ordering", "Reservations"],
     decisions: [
       {
         label: "Mood First",
@@ -998,14 +1065,14 @@ export const projectCaseStudies = [
     liveUrl: "https://everwelldental.vercel.app",
     // githubUrl: "https://github.com/TosinISOGUN/everwell_dental",
     cover: everwellHome,
-    summary: "Concept: clinic website with clear service pages and an easy contact form.",
+    summary: "Clinic website with clear service pages and an easy contact form.",
     challenge:
       "A concept project for a fictional clinic in Charlotte. People choosing a practice need plain language, clear services and an easy way to get in touch. Everwell is not a real practice.",
     approach:
       "I built ten pages: home, a services overview with a page for each service, the practice, a page for new visitors, contact and a privacy notice. The wording avoids jargon, and the contact form is clearly marked as a demo.",
     outcome:
       "A complete demo site with sample details. The photographs are stock images, the team is fictional, and the form sends nothing.",
-    metrics: ["Concept project", "10 pages", "Service pages", "Plain language"],
+    metrics: ["10 pages", "Service pages", "Plain language"],
     decisions: [
       {
         label: "Plain Language",
@@ -1034,14 +1101,14 @@ export const projectCaseStudies = [
     liveUrl: "https://alder-rowe.vercel.app/",
     // githubUrl: "https://github.com/TosinISOGUN/alder_rowe",
     cover: alderHome,
-    summary: "Concept: family law site with clear practice pages and a consultation form.",
+    summary: "Family law site with clear practice pages and a consultation form.",
     challenge:
       "A concept project for a fictional family law practice in Charlotte. People facing a divorce or a custody question need calm, plain information and an easy first step. Alder & Rowe is not a real firm.",
     approach:
       "I built twelve pages: home, an overview and a page for each of five practice areas, the firm, the process, an insights library with three articles, contact, a privacy page and a legal disclaimer. The consultation form checks every field and is clearly marked as a demo. The legal points were checked against North Carolina sources.",
     outcome:
       "A complete demo site. The attorneys, address and phone number are sample content, the photographs are stock images, and the form sends nothing.",
-    metrics: ["Concept project", "12 pages", "5 practice areas", "Consultation form"],
+    metrics: ["12 pages", "5 practice areas", "Consultation form"],
     decisions: [
       {
         label: "Plain Language",
@@ -1210,7 +1277,7 @@ export const projectCaseStudies = [
     role: "Frontend Developer",
     liveUrl: "https://payflow-rose-ten.vercel.app/",
     cover: tallFor("payflow", payflowLanding),
-    summary: "Concept: payroll platform website with a pricing flow.",
+    summary: "Payroll platform website with a pricing flow.",
     challenge:
       "Payroll and compliance products can feel dense quickly, so the interface needed to communicate operational depth without overwhelming buyers.",
     approach:

@@ -121,14 +121,13 @@ function ProjectCaseStudyPage() {
   const previousProject = neighbour(-1);
   const nextProject = neighbour(1);
   const details = featuredProjects.find((item) => item.slug === project.slug);
-  const concept = details?.labels.includes("Concept project") ?? false;
   const building = details?.labels.includes("In development") ?? false;
   const facts = [
     { label: "Type", value: project.eyebrow },
     { label: "My role", value: project.role },
     {
       label: "Status",
-      value: concept ? "Concept project" : building ? "In development" : "Live site",
+      value: building ? "In development" : "Live site",
     },
     { label: "Built with", value: details?.tags.join(", ") ?? "" },
   ].filter((fact) => fact.value);
@@ -169,16 +168,9 @@ function ProjectCaseStudyPage() {
           </button>
 
           <div className="case-rise mt-8 sm:mt-14">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-[1.05rem] font-semibold tracking-[-0.03em] text-white/85">
-                {project.eyebrow}
-              </p>
-              {concept ? (
-                <span className="rounded-full bg-white px-3 py-1 text-[0.76rem] font-semibold text-[#111111]">
-                  Concept project
-                </span>
-              ) : null}
-            </div>
+            <p className="text-[1.05rem] font-semibold tracking-[-0.03em] text-white/85">
+              {project.eyebrow}
+            </p>
             <h1 className="mt-4 max-w-[12ch] text-[clamp(3rem,11vw,8.6rem)] font-semibold leading-[0.9] tracking-[-0.075em] [overflow-wrap:anywhere]">
               {project.title}
             </h1>

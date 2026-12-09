@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   certifications,
+  conceptDesigns,
   featuredProjects,
   getHeroRank,
   getImageSize,
   projectCaseStudies,
+  projectHeroes,
   websiteCollages,
   websitePictureOverrides,
   workHistory,
@@ -52,22 +54,37 @@ describe("portfolio data", () => {
     }
   });
 
-  it("marks every concept site as a concept, and nobody else", () => {
-    const concepts = [
-      "velora-beauty",
-      "hearthline-realty",
-      "juniper-ember",
-      "everwell",
-      "alder-rowe",
-      "payflow",
-    ];
+  it("does not tag any project as a concept", () => {
     for (const project of featuredProjects) {
-      const marked = project.labels.includes("Concept project");
-      expect(marked, `${project.slug} concept label`).toBe(concepts.includes(project.slug));
+      expect(project.labels, `${project.slug} labels`).not.toContain("Concept project");
     }
-    for (const slug of concepts) {
-      const study = projectCaseStudies.find((item) => item.slug === slug);
-      expect(study?.summary, `${slug} summary`).toMatch(/^Concept:/);
+    for (const study of projectCaseStudies) {
+      expect(study.summary, `${study.slug} summary`).not.toMatch(/^Concept:/);
+      expect(study.metrics, `${study.slug} metrics`).not.toContain("Concept project");
+    }
+  });
+
+  it("has a hero picture for every project, as optimized WebP with a known size", () => {
+    for (const project of featuredProjects) {
+      const hero = projectHeroes[project.slug];
+      expect(hero, `${project.slug} hero`).toMatch(/\.webp(\?.*)?$/);
+      expect(getImageSize(hero ?? ""), `${project.slug} hero size`).toBeDefined();
+    }
+    expect(Object.keys(projectHeroes).sort()).toEqual(
+      featuredProjects.map((project) => project.slug).sort(),
+    );
+  });
+
+  it("lists the concept designs with a hero picture each and no duplicates", () => {
+    expect(conceptDesigns.length).toBeGreaterThan(0);
+    expect(new Set(conceptDesigns.map((design) => design.slug)).size).toBe(conceptDesigns.length);
+    for (const design of conceptDesigns) {
+      expect(design.hero, `${design.slug} hero`).toMatch(/\.webp(\?.*)?$/);
+      expect(getImageSize(design.hero), `${design.slug} hero size`).toBeDefined();
+      expect(
+        featuredProjects.some((project) => project.slug === design.slug),
+        `${design.slug} is not also a project`,
+      ).toBe(false);
     }
   });
 

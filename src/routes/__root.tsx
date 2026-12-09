@@ -11,8 +11,11 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import dmSansFont from "../assets/fonts/dm-sans-latin.woff2?url";
+import archivoFont from "../assets/fonts/archivo-black-latin.woff2?url";
+import caveatFont from "../assets/fonts/caveat-latin.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ogImageUrl, seoDescription, seoTitle, shareTitle, siteUrl } from "../lib/seo";
+import { LoadReveal } from "../components/LoadReveal";
 import { restorePendingCaseStudyReturn } from "../lib/navigation-memory";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -39,7 +42,6 @@ const structuredData = [
     sameAs: [
       "https://github.com/TosinISOGUN",
       "https://www.linkedin.com/in/oluwatomisin-isogun-a38740356/",
-      "https://www.threads.com/@isogunlabs",
       "https://www.upwork.com/freelancers/~0136c2f689158ada21",
     ],
     knowsAbout: [
@@ -221,6 +223,21 @@ export const Route = createRootRoute({
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
+      // The opening reveal is set in these two, so they load with the page and never swap in late.
+      {
+        rel: "preload",
+        href: archivoFont,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: caveatFont,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
@@ -255,6 +272,7 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
+        <LoadReveal />
         {children}
         <Scripts />
         <script src="/register-sw.js" defer />

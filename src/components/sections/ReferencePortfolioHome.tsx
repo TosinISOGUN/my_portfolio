@@ -1,19 +1,18 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { LazyMotion, m, useInView, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  Facebook,
-  Github,
-  Mail,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calendar, Github, Mail, MessageCircle } from "lucide-react";
 // The resume link is hidden for now. To show it again, uncomment this import, add
 // ArrowDownToLine to the lucide-react import, and uncomment the Resume link in IdentityPanel.
 // import resumePdf from "@/assets/OLUWATOMISIN_ISOGUN_RESUME.pdf";
-import { ThreadsIcon } from "@/components/ThreadsIcon";
 import { SkeletonImage } from "@/components/SkeletonImage";
 import { CtaBlock, Faq } from "@/components/sections/BusinessSections";
 import { SiteFooter } from "@/components/sections/SiteFooter";
@@ -185,7 +184,8 @@ export function ReferencePortfolioHome({
                     {conceptDesigns.map((design, index) => (
                       <Fragment key={design.slug}>
                         <ConceptFrame
-                          priority={index === 0}
+                          priority={index < 2}
+                          order={index}
                           title={design.title}
                           hero={design.hero}
                           animateIn={animateIn}
@@ -359,24 +359,6 @@ function IdentityPanel() {
             aria-label="GitHub"
           >
             <Github className="h-4 w-4 text-[#181717]" aria-hidden />
-          </a>
-          <a
-            href={profile.facebook}
-            target="_blank"
-            rel="noreferrer"
-            className="sam-social-pill"
-            aria-label="Facebook"
-          >
-            <Facebook className="h-4 w-4 text-[#1877F2]" aria-hidden />
-          </a>
-          <a
-            href={profile.threads}
-            target="_blank"
-            rel="noreferrer"
-            className="sam-social-pill"
-            aria-label="Threads"
-          >
-            <ThreadsIcon className="h-4 w-4 text-black" />
           </a>
           {/* The LinkedIn link is hidden for now. To show it again, uncomment this link.
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="sam-social-pill">
@@ -808,12 +790,15 @@ function ConceptFrame({
   hero,
   animateIn,
   priority = false,
+  order = 0,
 }: {
   title: string;
   hero: string;
   animateIn: boolean;
   /** The first picture is the largest thing above the fold, so it is visible as the page is sent. */
   priority?: boolean;
+  /** Position among the first pictures, which fade in one after the other. */
+  order?: number;
 }) {
   const reduce = useReducedMotion() || !animateIn;
 
@@ -824,7 +809,10 @@ function ConceptFrame({
       viewport={projectInView}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="overflow-hidden rounded-[12px] bg-[#ededed]">
+      <div
+        className={`overflow-hidden rounded-[12px] bg-[#ededed] ${priority ? "sam-thumb-in" : ""}`}
+        style={{ "--thumb-order": order } as CSSProperties}
+      >
         <SkeletonImage src={hero} priority={priority} alt={`${title} website, first screen`} />
       </div>
     </m.article>

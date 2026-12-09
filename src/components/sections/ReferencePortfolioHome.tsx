@@ -154,7 +154,7 @@ export function ReferencePortfolioHome({
   return (
     <LazyMotion features={loadMotionFeatures} strict>
       <main className="sam-page min-h-screen bg-white text-[#111111]">
-        <div className="grid min-h-screen lg:grid-cols-[clamp(280px,24vw,330px)_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="grid min-h-screen lg:grid-cols-[clamp(260px,22vw,300px)_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
           <IdentityPanel />
 
           <section
@@ -167,11 +167,11 @@ export function ReferencePortfolioHome({
             data-case-study-return-view={view}
             className="min-w-0 border-[#111111]/10 lg:border-l"
           >
-            <div className="sticky top-0 z-20 border-b border-[#111111]/10 bg-white px-3 py-2.5 sm:px-8 sm:py-3 lg:px-5">
+            <div className="sticky top-0 z-20 border-b border-[#111111]/10 bg-white px-3 py-2.5 sm:px-8 sm:py-3 lg:px-3">
               <ViewSwitcher value={view} onChange={handleViewChange} />
             </div>
 
-            <div className="px-3 py-4 sm:px-8 sm:py-5 lg:px-5">
+            <div className="px-3 py-4 sm:px-8 sm:py-5 lg:px-3">
               <h2 className="sr-only">{viewLabels[view]}</h2>
               <>
                 {view === "samples" ? (

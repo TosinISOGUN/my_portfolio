@@ -33,7 +33,7 @@ export function CaseNav({ background }: { background: string }) {
       style={{ backgroundColor: background, color: "#ffffff" }}
     >
       <div className="mx-auto flex h-[64px] w-full max-w-[1180px] items-center justify-between gap-2 px-3 sm:px-8">
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           <button
             type="button"
             onClick={goBack}
@@ -44,7 +44,7 @@ export function CaseNav({ background }: { background: string }) {
           </button>
           <Link
             to="/"
-            className="flex min-h-[44px] items-center gap-3 rounded-full pr-2 text-[0.95rem] font-medium tracking-[-0.03em] text-white"
+            className="flex min-h-[44px] items-center gap-3 max-[359px]:hidden rounded-full pr-2 text-[0.95rem] font-medium tracking-[-0.03em] text-white"
             aria-label={`${profile.name}: back to the portfolio`}
           >
             <img

@@ -221,9 +221,12 @@ const conceptModules = import.meta.glob("../assets/product_showcase/_concepts/*.
 }) as ScreenshotModule;
 registerSizes(conceptModules);
 
-// Landing pages designed for imagined businesses. They sit after the projects on the Websites tab as a
-// hero picture only: no link and no case study. Newest first. The slug is the picture's file name.
+// Landing pages designed for imagined businesses. They lead the Websites tab, before the projects, as a
+// hero picture only: no link and no case study. Ottermoor and Marrowgate are first (the best looking
+// ones), then newest first. The slug is the picture's file name.
 const conceptNames: [slug: string, name: string][] = [
+  ["ottermoor", "Ottermoor"],
+  ["marrowgate", "Marrowgate"],
   ["slubline", "Slubline Window Workroom"],
   ["quarterjewel", "Quarterjewel Watch Repair"],
   ["faintlight-sky", "Faintlight Sky Tours"],
@@ -232,11 +235,9 @@ const conceptNames: [slug: string, name: string][] = [
   ["runout-records", "Runout Records"],
   ["ninth-hour-ramen", "Ninth Hour Ramen"],
   ["mirrorline-detailing", "Mirrorline"],
-  ["marrowgate", "Marrowgate"],
   ["big-tuppence", "Big Tuppence"],
   ["silverfen-studio", "Silverfen Studio"],
   ["stemhollow", "Stemhollow"],
-  ["ottermoor", "Ottermoor"],
   ["amberfold-homes", "Amberfold Homes"],
   ["rimeway", "Rimeway"],
   ["halfshaft-garage", "Halfshaft Garage"],

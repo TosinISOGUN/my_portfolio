@@ -38,9 +38,6 @@ describe("portfolio data", () => {
       "nachie-maridadi",
       "c-homes",
       "infinitative",
-      "open-school-field",
-      "learncity",
-      "payflow",
       "samsoni",
       "oyobooking",
     ]);

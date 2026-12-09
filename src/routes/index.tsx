@@ -42,9 +42,15 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: siteUrl }],
   }),
+  // /?view=case-studies opens the home page on that tab (the case study pages link to both tabs).
+  validateSearch: (search: Record<string, unknown>): { view?: "websites" | "case-studies" } =>
+    search["view"] === "websites" || search["view"] === "case-studies"
+      ? { view: search["view"] }
+      : {},
   component: Index,
 });
 
 function Index() {
-  return <ReferencePortfolioHome />;
+  const { view } = Route.useSearch();
+  return <ReferencePortfolioHome initialView={view} />;
 }

@@ -64,7 +64,12 @@ const loadMotionFeatures = () => import("@/lib/motion-features").then((module) =
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export function ReferencePortfolioHome() {
+export function ReferencePortfolioHome({
+  initialView,
+}: {
+  /** The tab to open on, from /?view=... (the case study pages link to both tabs). */
+  initialView?: ViewMode | undefined;
+} = {}) {
   const [view, setView] = useState<ViewMode>("websites");
   const contentScrollRef = useRef<HTMLElement>(null);
   const switchedByVisitor = useRef(false);
@@ -76,8 +81,11 @@ export function ReferencePortfolioHome() {
     if (isViewMode(pendingView)) {
       setView(pendingView);
       setAnimateIn(false);
+    } else if (isViewMode(initialView)) {
+      setView(initialView);
+      setAnimateIn(false);
     }
-  }, []);
+  }, [initialView]);
 
   const workSamples = useMemo(
     () =>
@@ -174,20 +182,21 @@ export function ReferencePortfolioHome() {
                   </m.div>
                 ) : view === "websites" ? (
                   <m.div key="websites" className="grid gap-8" initial={false}>
-                    {workSamples.map((project, index) => (
-                      <Fragment key={project.slug}>
-                        {index > 0 ? <hr className="my-2 h-px border-0 bg-[#111111]/10" /> : null}
-                        <WebsiteFrame project={project} animateIn={animateIn} index={index} />
-                      </Fragment>
-                    ))}
-                    {conceptDesigns.map((design) => (
+                    {conceptDesigns.map((design, index) => (
                       <Fragment key={design.slug}>
-                        <hr className="my-2 h-px border-0 bg-[#111111]/10" />
+                        {index > 0 ? <hr className="my-2 h-px border-0 bg-[#111111]/10" /> : null}
                         <ConceptFrame
+                          priority={index === 0}
                           title={design.title}
                           hero={design.hero}
                           animateIn={animateIn}
                         />
+                      </Fragment>
+                    ))}
+                    {workSamples.map((project, index) => (
+                      <Fragment key={project.slug}>
+                        <hr className="my-2 h-px border-0 bg-[#111111]/10" />
+                        <WebsiteFrame project={project} animateIn={animateIn} index={index} />
                       </Fragment>
                     ))}
                     <CtaBlock />
@@ -768,13 +777,9 @@ function WebsiteFrame({
   const hero = projectHeroes[project.slug];
   if (!hero) return null;
 
-  // The first picture is the largest thing above the fold, so it is visible in the page as it is
-  // sent instead of waiting for the scripts to fade it in.
-  const leadPicture = index === 0;
-
   return (
     <m.article
-      initial={reduce || leadPicture ? false : { opacity: 0, y: 36 }}
+      initial={reduce ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={projectInView}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: index < 3 ? index * 0.09 : 0 }}
@@ -787,11 +792,7 @@ function WebsiteFrame({
         className="group block overflow-hidden rounded-[12px] bg-[#ededed]"
       >
         <div className="transition-transform duration-700 group-hover:scale-[1.012] motion-reduce:transition-none">
-          <SkeletonImage
-            src={hero}
-            priority={leadPicture}
-            alt={`${project.title} website, first screen`}
-          />
+          <SkeletonImage src={hero} alt={`${project.title} website, first screen`} />
         </div>
       </Link>
     </m.article>
@@ -806,22 +807,25 @@ function ConceptFrame({
   title,
   hero,
   animateIn,
+  priority = false,
 }: {
   title: string;
   hero: string;
   animateIn: boolean;
+  /** The first picture is the largest thing above the fold, so it is visible as the page is sent. */
+  priority?: boolean;
 }) {
   const reduce = useReducedMotion() || !animateIn;
 
   return (
     <m.article
-      initial={reduce ? false : { opacity: 0, y: 36 }}
+      initial={reduce || priority ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={projectInView}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="overflow-hidden rounded-[12px] bg-[#ededed]">
-        <SkeletonImage src={hero} alt={`${title} website, first screen`} />
+        <SkeletonImage src={hero} priority={priority} alt={`${title} website, first screen`} />
       </div>
     </m.article>
   );

@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, type CSSProperties } from "react";
-import { Link, createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { BrowserFrame } from "@/components/BrowserFrame";
 import { siteAddress } from "@/lib/site-address";
+import { CaseNav } from "@/components/CaseNav";
 import { CaseStudyScreens } from "@/components/CaseStudyScreens";
 import { PhoneStage } from "@/components/PhoneStage";
 import { CtaBlock } from "@/components/sections/BusinessSections";
@@ -14,7 +15,7 @@ import {
   projectCaseStudies,
 } from "@/data/portfolio";
 import { absoluteUrl } from "@/lib/seo";
-import { prepareCaseStudyReturnRestore } from "@/lib/navigation-memory";
+import { mixHex } from "@/lib/colors";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -109,7 +110,6 @@ function TopOfPage({
 
 function ProjectCaseStudyPage() {
   const project = Route.useLoaderData();
-  const router = useRouter();
 
   // Neighbours follow the order of the Websites tab on the home page, and wrap round at the ends.
   const order = featuredProjects.map((item) => item.slug);
@@ -131,20 +131,14 @@ function ProjectCaseStudyPage() {
     },
     { label: "Built with", value: details?.tags.join(", ") ?? "" },
   ].filter((fact) => fact.value);
-  const tint = { "--accent": details?.accent ?? "#1a1a1a" } as CSSProperties;
+  const accent = details?.accent ?? "#1a1a1a";
+  const tint = { "--accent": accent } as CSSProperties;
+  // Plain hex colours, so the header and page always have a background and the text stays readable.
+  const dark = mixHex(accent, "#000000", 0.12);
+  const pale = mixHex(accent, "#ffffff", 0.96);
   useIsomorphicLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [project.slug]);
-
-  const handleBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      prepareCaseStudyReturnRestore();
-      window.history.back();
-      return;
-    }
-
-    void router.navigate({ to: "/" });
-  };
 
   const wrap = "mx-auto w-full max-w-[1180px] px-4 sm:px-8";
   const prose = "mt-5 text-[1.08rem] font-medium leading-8 tracking-[-0.025em] text-[#111111]/72";
@@ -153,21 +147,16 @@ function ProjectCaseStudyPage() {
     <main
       key={project.slug}
       className="sam-page min-h-dvh overflow-x-clip bg-[color-mix(in_oklab,var(--accent)_4%,white)] text-[#111111]"
-      style={tint}
+      style={{ ...tint, backgroundColor: pale }}
     >
       {/* Opening: the project's own colour, darkened a little so white text stays readable on all. */}
-      <header className="bg-[color-mix(in_oklab,var(--accent)_88%,black)] pb-28 text-white sm:pb-44">
-        <div className={`${wrap} pt-6 sm:pt-9`}>
-          <button
-            type="button"
-            onClick={handleBack}
-            className="inline-flex min-h-[44px] items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-[0.1em] text-white/80 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Back to home
-          </button>
-
-          <div className="case-rise mt-8 sm:mt-14">
+      <CaseNav background={dark} />
+      <header
+        className="pb-28 text-white sm:pb-44"
+        style={{ backgroundColor: dark, color: "#ffffff" }}
+      >
+        <div className={`${wrap} pt-6 sm:pt-10`}>
+          <div className="case-rise">
             <p className="text-[1.05rem] font-semibold tracking-[-0.03em] text-white/85">
               {project.eyebrow}
             </p>

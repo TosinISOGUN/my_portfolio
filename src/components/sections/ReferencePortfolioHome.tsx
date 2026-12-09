@@ -181,10 +181,9 @@ export function ReferencePortfolioHome({
                     ))}
                   </m.div>
                 ) : view === "websites" ? (
-                  <m.div key="websites" className="grid gap-8" initial={false}>
+                  <m.div key="websites" className="grid gap-3 sm:gap-5" initial={false}>
                     {conceptDesigns.map((design, index) => (
                       <Fragment key={design.slug}>
-                        {index > 0 ? <hr className="my-2 h-px border-0 bg-[#111111]/10" /> : null}
                         <ConceptFrame
                           priority={index === 0}
                           title={design.title}
@@ -195,11 +194,12 @@ export function ReferencePortfolioHome({
                     ))}
                     {workSamples.map((project, index) => (
                       <Fragment key={project.slug}>
-                        <hr className="my-2 h-px border-0 bg-[#111111]/10" />
                         <WebsiteFrame project={project} animateIn={animateIn} index={index} />
                       </Fragment>
                     ))}
-                    <CtaBlock />
+                    <div className="pt-4 sm:pt-6">
+                      <CtaBlock />
+                    </div>
                     <Faq />
                   </m.div>
                 ) : view === "case-studies" ? (
@@ -892,7 +892,7 @@ function CaseStudyCover({
             In development
           </span>
         ) : null}
-        <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
+        <div className="flex flex-col gap-4 px-5 py-5 sm:px-7 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <h3
               className={`font-semibold leading-[1] tracking-[-0.055em] [overflow-wrap:anywhere] ${
@@ -905,14 +905,13 @@ function CaseStudyCover({
               {study.summary}
             </p>
           </div>
-          <span className="sam-pill hidden shrink-0 bg-white text-[#111111] sm:inline-flex">
+          <span className="sam-pill w-fit shrink-0 bg-white text-[#111111]">
             Read full case study
             <ArrowRight
               className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
               aria-hidden
             />
           </span>
-          <ArrowRight className="h-5 w-5 shrink-0 sm:hidden" aria-hidden />
         </div>
       </Link>
     </m.article>
